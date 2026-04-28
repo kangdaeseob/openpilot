@@ -5904,10 +5904,9 @@ OPKRNaviSelect::OPKRNaviSelect() : AbstractControl(tr("Navigation Select"), tr("
     int value = str.toInt();
     value = value - 1;
     if (value <= -1) {
-      value = 5;
-    } else if (value == 2) {
-      value = 1;
-    }
+      value = 6;
+    } 
+
     QString values = QString::number(value);
     params.put("OPKRNaviSelect", values.toStdString());
     refresh();
@@ -5916,11 +5915,10 @@ OPKRNaviSelect::OPKRNaviSelect() : AbstractControl(tr("Navigation Select"), tr("
     auto str = QString::fromStdString(params.get("OPKRNaviSelect"));
     int value = str.toInt();
     value = value + 1;
-    if (value >= 6) {
-      value = 0;
-    } else if (value == 2) {
-      value = 3;
-    }
+    if (value >= 7) {
+      value = 0; // 6번 다음은 0번(None)
+    } 
+
     QString values = QString::number(value);
     params.put("OPKRNaviSelect", values.toStdString());
     refresh();
@@ -5936,6 +5934,7 @@ void OPKRNaviSelect::refresh() {
   } else if (option == "3") {label.setText(tr("Waze"));
   } else if (option == "4") {label.setText(tr("TMapE"));
   } else if (option == "5") {label.setText(tr("WazeE"));
+  } else if (option == "6") {label.setText(tr("Ext T-Map"));
   }
 }
 

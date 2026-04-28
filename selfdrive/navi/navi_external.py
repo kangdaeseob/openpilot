@@ -47,18 +47,19 @@ def navid_thread(end_event, nv_queue):
 
   ip_add = ""
   ip_bind = False
- 
+  
   check_connection = False
   ip_count = int(len(Params().get("ExternalDeviceIP", encoding="utf8").split(',')))
   is_metric = Params().get_bool("IsMetric")
   navi_selection = int(Params().get("OPKRNaviSelect", encoding="utf8"))
+  external_ip = Params().get("ExternalDeviceIP", encoding="utf8")
 
   mtom3 = False
   mtom2 = False
   mtom1 = False
   mtom_dist_last = 0
 
-  if navi_selection == 5:
+  if navi_selection in [5, 6]:
     waze_alert_id = 0
     waze_alert_distance = "0"
     waze_road_speed_limit = 0
@@ -94,7 +95,7 @@ def navid_thread(end_event, nv_queue):
       is_highway = 0
       is_tunnel = 0
 
-      if navi_selection == 5:
+      if navi_selection in [5, 6]:
         if (count % int(10. / DT_TRML)) == 0 and int(waze_current_speed) > 2:
           waze_alert_id = 0
           waze_alert_distance = "0"
@@ -120,7 +121,12 @@ def navid_thread(end_event, nv_queue):
       socket = context.socket(zmq.SUB)
 
       try:
-        socket.connect("tcp://" + str(ip_add) + ":5555")
+        if navi_selection == 6 and external_ip:
+          socket.connect("tcp://" + str(external_ip) + ":5555")
+        elif ip_add is not None:
+          socket.connect("tcp://" + str(ip_add) + ":5555")
+        else:
+          socket.connect("tcp://127.0.0.1:5555")
       except:
         socket.connect("tcp://127.0.0.1:5555")
         pass
@@ -172,7 +178,8 @@ def navid_thread(end_event, nv_queue):
         if "opkristunnel" in line:
           arr = line.split('opkristunnel: ')
           is_tunnel = arr[1]
-        if navi_selection == 5: # NAV unit should be metric. Do not use miles unit.(Distance factor is not detailed.)
+
+        if navi_selection in [5, 6]:
           if "opkrwazereportid" in line:
             arr = line.split('opkrwazereportid: ')
             try:
@@ -218,19 +225,19 @@ def navid_thread(end_event, nv_queue):
               waze_current_speed = arr[1]
             except:
               pass
-          if "opkrwazeroadname" in line: # route should be set.
+          if "opkrwazeroadname" in line:
             arr = line.split('opkrwazeroadname: ')
             try:
               waze_road_name = arr[1]
             except:
               pass
-          if "opkrwazenavsign" in line: # route should be set.
+          if "opkrwazenavsign" in line:
             arr = line.split('opkrwazenavsign: ')
             try:
               waze_nav_sign = arr[1]
             except:
               pass
-          if "opkrwazenavdist" in line: # route should be set.
+          if "opkrwazenavdist" in line:
             arr = line.split('opkrwazenavdist: ')
             try:
               waze_nav_distance = arr[1]
@@ -242,57 +249,30 @@ def navid_thread(end_event, nv_queue):
             if "opkr0" in line:
               arr = line.split('opkr0   : ')
               opkr_0 = arr[1]
-          except:
-            pass
-          try:
             if "opkr1" in line:
               arr = line.split('opkr1   : ')
               opkr_1 = arr[1]
-          except:
-            pass
-          try:
             if "opkr2" in line:
               arr = line.split('opkr2   : ')
               opkr_2 = arr[1]
-          except:
-            pass
-          try:
             if "opkr3" in line:
               arr = line.split('opkr3   : ')
               opkr_3 = arr[1]
-          except:
-            pass
-          try:
             if "opkr4" in line:
               arr = line.split('opkr4   : ')
               opkr_4 = arr[1]
-          except:
-            pass
-          try:
             if "opkr5" in line:
               arr = line.split('opkr5   : ')
               opkr_5 = arr[1]
-          except:
-            pass
-          try:
             if "opkr6" in line:
               arr = line.split('opkr6   : ')
               opkr_6 = arr[1]
-          except:
-            pass
-          try:
             if "opkr7" in line:
               arr = line.split('opkr7   : ')
               opkr_7 = arr[1]
-          except:
-            pass
-          try:
             if "opkr8" in line:
               arr = line.split('opkr8   : ')
               opkr_8 = arr[1]
-          except:
-            pass
-          try:
             if "opkr9" in line:
               arr = line.split('opkr9   : ')
               opkr_9 = arr[1]
@@ -326,7 +306,7 @@ def navid_thread(end_event, nv_queue):
         navi_msg.liveENaviData.opkr8 = str(opkr_8)
         navi_msg.liveENaviData.opkr9 = str(opkr_9)
 
-      if navi_selection == 5:
+      if navi_selection in [5, 6]:
         navi_msg.liveENaviData.wazeAlertId = int(waze_alert_id)
 
         if waze_is_metric:

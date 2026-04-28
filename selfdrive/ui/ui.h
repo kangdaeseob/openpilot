@@ -239,6 +239,7 @@ typedef struct UIScene {
   int display_maxspeed_time = 0;
   bool mapbox_running;
   int navi_select;
+   std::string external_ip; // 이 줄이 있어야 ui.cc에서 에러가 안 납니다!
   bool tmux_error_check = false;
   bool speedlimit_signtype;
   bool sl_decel_off;
